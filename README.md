@@ -1,68 +1,30 @@
-# Professional Hand Tracking System
+# 🖐️ Multi-Mode Touchless AI HCI Suite
 
-A real-time, production-style Hand Tracking System built with Python, OpenCV, and MediaPipe. This project demonstrates advanced computer vision techniques for gesture recognition, landmark stabilization, and interactive control.
+A real-time, software-only Human-Computer Interaction (HCI) system built with **Python, OpenCV, MediaPipe Tasks API, Flask, and PyAutoGUI**. Using only a standard webcam, it tracks 21 3D landmarks across both hands to provide hands-free OS navigation, presentation control, sterile media management, and fullscreen screen annotation—all monitored through a live local web dashboard.
 
-## 🚀 Features
+---
 
-- **Real-time Tracking**: Detects and tracks 21 hand landmarks for multiple hands.
-- **Gesture Recognition**: Identifies Open Palm, Fist, Pointing, Peace, and Pinch gestures.
-- **Landmark Stabilization**: Smooths landmark jitter using exponential moving average for a premium experience.
-- **Clean UI Overlay**: Minimalist design showing FPS, active gesture, and handedness.
-- **Bonus Interaction**:
-  - **Mouse Control**: Control your cursor using your index finger (Pointing gesture).
-  - **Virtual Drawing**: Draw in mid-air using the Peace gesture.
-  - **Volume Feedback**: Visual cues for volume control during Pinch gestures.
+## 🚀 Key Features
 
-## 🛠️ Tech Stack
+- **Hybrid Local Web Dashboard (`http://127.0.0.1:5000`):** Streams live MJPEG computer-vision video into a modern dark-mode browser UI with real-time FPS, gesture badges, action feedback, and one-click mode switching while retaining full OS-level control.
+- **Asymmetric Dual-Hand Control:** Separates precision continuous tracking (**Right Hand**) from discrete action triggers (**Left Hand**) with cooldown debouncing and EMA landmark smoothing to eliminate cursor jitter.
+- **Hands-Free Mode Switching:** Hold the **Peace Sign (`✌️`)** on either hand for **1.2 seconds** (with an on-screen progress bar) to cycle modes without touching the keyboard.
 
-- **Python**: Core logic.
-- **OpenCV**: Video capture and image processing.
-- **MediaPipe**: State-of-the-art hand tracking models.
-- **PyAutoGUI**: System-level interaction for mouse and volume control.
-- **NumPy**: Numerical transformations and coordinate mapping.
+### 🎮 5 Switchable Control Modes
 
-## 📂 Project Structure
+| Mode | Use Case | Right Hand (`R-Hand`) | Left Hand (`L-Hand`) |
+| :--- | :--- | :--- | :--- |
+| **0: Standby Lock** | Safe talking/demo mode | Visual tracking only | Visual tracking only |
+| **1: OS Trackpad & Accessibility** | Hands-free Windows control for motor impairments | **Pointing:** Relative trackpad cursor (with clutching & deadzone) | **Fist:** Left Click<br>**Pinch:** Right Click<br>**Thumbs Up:** Double Click<br>**Open Palm:** Scroll Up/Down |
+| **2: Presentation Controller** | Touchless lectures & slide decks | **Open Palm:** Next Slide<br>**Fist:** Previous Slide<br>**Pointing:** Laser cursor | **Pinch:** Zoom In<br>**Fist:** Zoom Out<br>**Thumbs Up:** Blackout Screen (`B`) |
+| **3: Sterile Media Studio** | Gloved/messy hands (doctors, labs, kitchens) | **Pinch (High/Low):** System Volume Up/Down | **Open Palm:** Play/Pause<br>**Fist:** Mute/Unmute<br>**Thumbs Up:** Capture Screenshot |
+| **4: Screen Air-Canvas Overlay** | Drawing directly over slides & desktop apps | **Pointing:** Draw ink on transparent fullscreen overlay | **Open Palm:** Cycle Brush Colors<br>**Fist:** Clear Screen<br>**Pinch:** Save `annotated_screen.png` |
 
-```text
-hand_tracking_system/
-├── src/
-│   ├── main.py           # Entry point & interaction logic
-│   ├── tracker.py        # MediaPipe Hands wrapper
-│   ├── recognizer.py     # Gesture analysis logic
-│   ├── performance.py    # Stabilization and smoothing
-│   └── utils.py          # Drawing and calculation helpers
-├── requirements.txt      # Project dependencies
-└── README.md             # Documentation
-```
+---
 
-## ⚙️ Installation
+## ⚙️ Quick Setup & Run
 
-1. **Clone the repository**:
+1. **Clone the repository:**
    ```bash
-   git clone https://github.com/krishanth7/ai-hand-tracking-system.git
-   cd hand_tracking_system
-   ```
-
-2. **Install dependencies**:
-   ```bash
-   pip install -r requirements.txt
-   ```
-
-3. **Run the application**:
-   ```bash
-   python src/main.py
-   ```
-
-## 🎮 How to Use
-
-- **Show Palm**: Displays "Open Palm".
-- **Make a Fist**: Displays "Fist".
-- **Point Index Finger**: Move the mouse cursor.
-- **Peace Sign (Index + Middle)**: Start drawing on the screen.
-- **Pinch (Thumb + Index)**: Triggers "Pinch" gesture (can be mapped to volume/zoom).
-- **Press 'C'**: Clear the virtual drawing.
-- **Press 'Q'**: Exit the application.
-
-## 📝 Code Quality
-
-This project follows **Object-Oriented Programming (OOP)** principles, with a focus on modularity, readability, and performance. Each component is isolated into its own module for easy maintenance and scalability.
+   git clone https://github.com
+   cd YOUR_REPO_NAME

@@ -1,5 +1,5 @@
 opencv-python
 mediapipe
-numpy
 pyautogui
-screeninfo
+numpy
+flask

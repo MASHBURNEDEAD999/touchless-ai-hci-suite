@@ -5,3 +5,7 @@ __pycache__/
 .vscode/
 venv/
 env/
+__pycache__/
+*.pyc
+annotated_screen.png
+air_canvas_export.png

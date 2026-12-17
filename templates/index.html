@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Touchless AI Hand-Tracking HCI Suite</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', sans-serif; }
+        body { background: #0d1117; color: #e6edf3; padding: 20px; }
+        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 1px solid #30363d; padding-bottom: 15px; }
+        .header h1 { font-size: 1.5rem; color: #58a6ff; }
+        .badge { background: #161b22; border: 1px solid #30363d; padding: 8px 14px; border-radius: 8px; font-weight: 600; }
+        .fps { color: #3fb950; }
+        .grid { display: grid; grid-template-columns: 1.4fr 1fr; gap: 20px; }
+        .card { background: #161b22; border: 1px solid #30363d; border-radius: 12px; padding: 16px; }
+        .video-box img { width: 100%; border-radius: 8px; border: 1px solid #30363d; display: block; }
+        .status-row { display: flex; gap: 12px; margin-top: 12px; }
+        .status-pill { flex: 1; background: #0d1117; padding: 10px; border-radius: 8px; border: 1px solid #30363d; text-align: center; }
+        .status-pill span { display: block; font-size: 0.75rem; color: #8b949e; }
+        .status-pill strong { font-size: 1.05rem; color: #79c0ff; }
+        .mode-btn { width: 100%; text-align: left; background: #0d1117; color: #e6edf3; border: 1px solid #30363d; padding: 12px; border-radius: 8px; margin-bottom: 10px; cursor: pointer; transition: 0.2s; }
+        .mode-btn:hover { border-color: #58a6ff; }
+        .mode-btn.active { background: #1f6feb22; border-color: #58a6ff; box-shadow: 0 0 10px #58a6ff33; }
+        .mode-title { font-weight: bold; font-size: 0.95rem; margin-bottom: 4px; color: #58a6ff; }
+        .mode-desc { font-size: 0.8rem; color: #8b949e; line-height: 1.4; }
+        .action-banner { margin-top: 12px; background: #23863622; border: 1px solid #238636; color: #3fb950; padding: 10px; border-radius: 8px; font-weight: 600; text-align: center; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🖐️ Multi-Mode Touchless AI HCI Suite</h1>
+        <div>
+            <span class="badge">Hold ✌️ Peace (1.2s) to Switch Mode</span>
+            <span class="badge fps" id="fps-badge">FPS: 0</span>
+        </div>
+    </div>
+
+    <div class="grid">
+        <!-- Left Column: Live AI Vision Stream -->
+        <div class="card video-box">
+            <img src="/video_feed" alt="Live Hand Tracking Stream">
+            <div class="status-row">
+                <div class="status-pill"><span>LEFT HAND (TRIGGERS)</span><strong id="l-hand">None</strong></div>
+                <div class="status-pill"><span>RIGHT HAND (CURSOR/DRAW)</span><strong id="r-hand">None</strong></div>
+            </div>
+            <div class="action-banner" id="last-action">LAST ACTION: Ready</div>
+        </div>
+
+        <!-- Right Column: Interactive Mode Switcher & Guide -->
+        <div class="card">
+            <h3 style="margin-bottom: 12px; color: #c9d1d9;">Active Control Mode (Click or Hold ✌️)</h3>
+            
+            <button class="mode-btn" id="mode-0" onclick="setMode(0)">
+                <div class="mode-title">0: Standby (Safety Lock)</div>
+                <div class="mode-desc">Tracks hands visually without triggering OS mouse or keyboard inputs.</div>
+            </button>
+
+            <button class="mode-btn" id="mode-1" onclick="setMode(1)">
+                <div class="mode-title">1: OS Trackpad & Accessibility</div>
+                <div class="mode-desc"><b>R-Point:</b> Move Cursor | <b>L-Fist:</b> Left Click | <b>L-Pinch:</b> Right Click | <b>L-Thumb:</b> Double Click | <b>L-Palm:</b> Scroll</div>
+            </button>
+
+            <button class="mode-btn" id="mode-2" onclick="setMode(2)">
+                <div class="mode-title">2: Presentation Controller</div>
+                <div class="mode-desc"><b>R-Palm:</b> Next Slide | <b>R-Fist:</b> Prev Slide | <b>R-Point:</b> Laser | <b>L-Pinch/Fist:</b> Zoom | <b>L-Thumb:</b> Blackout</div>
+            </button>
+
+            <button class="mode-btn" id="mode-3" onclick="setMode(3)">
+                <div class="mode-title">3: Sterile Media Studio</div>
+                <div class="mode-desc"><b>R-Pinch (Up/Down):</b> Volume | <b>L-Palm:</b> Play/Pause | <b>L-Fist:</b> Mute | <b>L-Thumb:</b> Screenshot</div>
+            </button>
+
+            <button class="mode-btn" id="mode-4" onclick="setMode(4)">
+                <div class="mode-title">4: Fullscreen Desktop Air-Canvas</div>
+                <div class="mode-desc"><b>R-Point:</b> Draw Over Slides | <b>L-Palm:</b> Change Color | <b>L-Fist:</b> Clear Screen | <b>L-Pinch:</b> Save PNG</div>
+            </button>
+        </div>
+    </div>
+
+    <script>
+        function setMode(idx) {
+            fetch('/set_mode/' + idx, { method: 'POST' });
+        }
+
+        setInterval(() => {
+            fetch('/status')
+                .then(res => res.json())
+                .then(data => {
+                    document.getElementById('fps-badge').innerText = 'FPS: ' + Math.round(data.fps);
+                    document.getElementById('l-hand').innerText = data.left_gesture;
+                    document.getElementById('r-hand').innerText = data.right_gesture;
+                    document.getElementById('last-action').innerText = 'LAST ACTION: ' + data.last_action;
+                    
+                    for (let i = 0; i < 5; i++) {
+                        const btn = document.getElementById('mode-' + i);
+                        if (i === data.mode_idx) btn.classList.add('active');
+                        else btn.classList.remove('active');
+                    }
+                });
+        }, 250);
+    </script>
+</body>
+</html>
