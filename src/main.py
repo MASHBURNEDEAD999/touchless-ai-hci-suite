@@ -6,7 +6,7 @@ import webbrowser
 import pyautogui
 import numpy as np
 import tkinter as tk
-from flask import Flask, render_template, Response, jsonify
+from flask import Flask, render_template, Response, jsonify, request
 from tracker import HandTracker
 from recognizer import GestureRecognizer
 from performance import LandmarkSmoother
@@ -15,10 +15,8 @@ from performance import LandmarkSmoother
 pyautogui.FAILSAFE = False
 pyautogui.PAUSE = 0
 
-# Resolve templates folder in project root
 ROOT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 app_flask = Flask(__name__, template_folder=os.path.join(ROOT_DIR, "templates"))
-
 
 class DesktopOverlayCanvas:
     """Transparent fullscreen canvas for drawing over desktop & slides."""
@@ -61,7 +59,6 @@ class DesktopOverlayCanvas:
         self.root.update_idletasks()
         self.root.update()
 
-
 class HandTrackingEngine:
     def __init__(self):
         self.cap = cv2.VideoCapture(0)
@@ -100,7 +97,6 @@ class HandTrackingEngine:
         self.mode_hold_start = None
         self.mode_hold_duration = 1.2
 
-        # Shared state for Flask Web UI
         self.lock = threading.Lock()
         self.latest_jpeg = None
         self.fps = 0
@@ -119,7 +115,6 @@ class HandTrackingEngine:
         return False
 
     def run_loop(self):
-        # Create Tkinter overlay inside the worker thread
         overlay = DesktopOverlayCanvas(self.screen_width, self.screen_height)
 
         while self.cap.isOpened():
@@ -275,7 +270,6 @@ class HandTrackingEngine:
 
             overlay.update()
 
-            # Draw progress bar on video stream when switching mode
             if hold_progress > 0:
                 bar_w = int(320 * min(hold_progress, 1.0))
                 cv2.rectangle(img, (20, 20), (340, 45), (40, 40, 40), -1)
@@ -294,14 +288,11 @@ class HandTrackingEngine:
                 self.left_gesture = l_gest
                 self.right_gesture = r_gest
 
-
 engine = HandTrackingEngine()
-
 
 @app_flask.route("/")
 def index():
     return render_template("index.html")
-
 
 @app_flask.route("/video_feed")
 def video_feed():
@@ -315,7 +306,6 @@ def video_feed():
             time.sleep(0.015)
     return Response(generate(), mimetype="multipart/x-mixed-replace; boundary=frame")
 
-
 @app_flask.route("/status")
 def status():
     with engine.lock:
@@ -324,9 +314,9 @@ def status():
             "mode_idx": engine.mode_idx,
             "left_gesture": engine.left_gesture,
             "right_gesture": engine.right_gesture,
-            "last_action": engine.last_action_text
+            "last_action": engine.last_action_text,
+            "sensitivity": engine.trackpad_sensitivity
         })
-
 
 @app_flask.route("/set_mode/<int:idx>", methods=["POST"])
 def set_mode(idx):
@@ -335,12 +325,24 @@ def set_mode(idx):
         engine.last_action_text = f"Switched to {engine.modes[idx]}"
     return ("", 204)
 
+@app_flask.route("/set_sensitivity", methods=["POST"])
+def set_sensitivity():
+    data = request.get_json(silent=True) or {}
+    val = float(data.get("value", 2.2))
+    engine.trackpad_sensitivity = max(0.8, min(5.0, val))
+    engine.last_action_text = f"Trackpad Speed: {engine.trackpad_sensitivity:.1f}x"
+    return ("", 204)
+
+@app_flask.route("/clear_canvas", methods=["POST"])
+def clear_canvas():
+    engine.clear_requested = True
+    engine.last_action_text = "Screen Canvas Cleared"
+    return ("", 204)
 
 if __name__ == "__main__":
     vision_thread = threading.Thread(target=engine.run_loop, daemon=True)
     vision_thread.start()
     
-    # Automatically open the web dashboard in your browser
     threading.Timer(1.2, lambda: webbrowser.open("http://127.0.0.1:5000")).start()
     print("Web Dashboard running at http://127.0.0.1:5000 (Press Ctrl+C in terminal to quit)")
     app_flask.run(host="127.0.0.1", port=5000, debug=False, use_reloader=False)

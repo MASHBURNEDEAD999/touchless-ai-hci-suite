@@ -7,8 +7,8 @@
     <style>
         :root {
             --bg-dark: #070a10;
-            --card-bg: rgba(18, 24, 36, 0.78);
-            --card-border: rgba(99, 132, 189, 0.22);
+            --card-bg: rgba(18, 24, 36, 0.82);
+            --card-border: rgba(99, 132, 189, 0.24);
             --accent-blue: #38bdf8;
             --accent-purple: #a855f7;
             --accent-green: #22c55e;
@@ -22,10 +22,10 @@
             background: radial-gradient(circle at 15% 15%, #111c33 0%, var(--bg-dark) 55%, #05070b 100%);
             color: var(--text-main);
             min-height: 100vh;
-            padding: 20px 28px;
+            padding: 18px 26px;
         }
 
-        /* Top Navigation / Header */
+        /* Header */
         .header {
             display: flex;
             justify-content: space-between;
@@ -33,15 +33,15 @@
             background: var(--card-bg);
             backdrop-filter: blur(12px);
             border: 1px solid var(--card-border);
-            padding: 14px 22px;
+            padding: 12px 22px;
             border-radius: 14px;
-            margin-bottom: 20px;
+            margin-bottom: 18px;
             box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
         }
 
         .brand { display: flex; align-items: center; gap: 12px; }
         .brand h1 {
-            font-size: 1.35rem;
+            font-size: 1.32rem;
             font-weight: 700;
             background: linear-gradient(90deg, #38bdf8, #a855f7);
             -webkit-background-clip: text;
@@ -67,17 +67,17 @@
             border: 1px solid var(--card-border);
             padding: 7px 14px;
             border-radius: 999px;
-            font-size: 0.85rem;
+            font-size: 0.82rem;
             font-weight: 600;
             color: var(--text-main);
         }
         .fps { color: var(--accent-green); border-color: rgba(34, 197, 94, 0.35); }
 
-        /* Main Two-Column Layout */
+        /* Main Grid */
         .grid {
             display: grid;
             grid-template-columns: 1.38fr 1fr;
-            gap: 20px;
+            gap: 18px;
             align-items: start;
         }
 
@@ -86,11 +86,11 @@
             backdrop-filter: blur(12px);
             border: 1px solid var(--card-border);
             border-radius: 16px;
-            padding: 18px;
+            padding: 16px;
             box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
         }
 
-        /* Left Column: Camera Stream & Live Telemetry */
+        /* Video & Status */
         .video-wrapper {
             position: relative;
             border-radius: 12px;
@@ -100,10 +100,10 @@
         }
         .video-wrapper img { width: 100%; display: block; }
 
-        .status-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 14px; }
+        .status-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
         .status-pill {
             background: rgba(9, 13, 22, 0.9);
-            padding: 12px 14px;
+            padding: 10px 14px;
             border-radius: 12px;
             border: 1px solid var(--card-border);
             display: flex;
@@ -113,35 +113,88 @@
         }
         .status-pill.detected {
             border-color: var(--accent-blue);
-            box-shadow: 0 0 14px rgba(56, 189, 248, 0.18);
+            box-shadow: 0 0 14px rgba(56, 189, 248, 0.2);
         }
         .status-label { font-size: 0.72rem; letter-spacing: 0.6px; color: var(--text-muted); font-weight: 600; }
-        .status-value { font-size: 1.05rem; font-weight: 700; color: var(--accent-blue); }
+        .status-value { font-size: 1.02rem; font-weight: 700; color: var(--accent-blue); }
 
         .action-banner {
-            margin-top: 14px;
+            margin-top: 12px;
             background: linear-gradient(90deg, rgba(34, 197, 94, 0.14), rgba(56, 189, 248, 0.14));
             border: 1px solid rgba(34, 197, 94, 0.4);
             color: #4ade80;
-            padding: 11px 16px;
+            padding: 10px 16px;
             border-radius: 10px;
             font-weight: 600;
-            font-size: 0.92rem;
+            font-size: 0.9rem;
             text-align: center;
-            letter-spacing: 0.3px;
         }
 
-        /* Right Column: Interactive Mode Switcher */
+        /* Visual Gesture Illustration Guide */
+        .gesture-guide {
+            margin-top: 14px;
+            padding-top: 12px;
+            border-top: 1px solid var(--card-border);
+        }
+        .guide-title {
+            font-size: 0.78rem;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            color: var(--text-muted);
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+        }
+        .gesture-cards {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            gap: 8px;
+        }
+        .g-card {
+            background: rgba(9, 13, 22, 0.85);
+            border: 1px solid var(--card-border);
+            border-radius: 10px;
+            padding: 8px 4px;
+            text-align: center;
+            transition: all 0.2s ease;
+        }
+        .g-card svg {
+            width: 38px;
+            height: 44px;
+            stroke: #7dd3fc;
+            fill: rgba(56, 189, 248, 0.12);
+            stroke-width: 2.2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            margin-bottom: 4px;
+            transition: 0.2s ease;
+        }
+        .g-name { font-size: 0.72rem; font-weight: 700; color: var(--text-main); }
+        .g-sub { font-size: 0.62rem; color: var(--text-muted); margin-top: 2px; }
+
+        /* Live highlight when gesture is performed */
+        .g-card.active-gesture {
+            border-color: var(--accent-purple);
+            background: linear-gradient(180deg, rgba(168, 85, 247, 0.25), rgba(56, 189, 248, 0.18));
+            box-shadow: 0 0 16px rgba(168, 85, 247, 0.35);
+            transform: translateY(-2px);
+        }
+        .g-card.active-gesture svg {
+            stroke: #e879f9;
+            fill: rgba(232, 121, 249, 0.25);
+        }
+
+        /* Right Column: Modes & Quick Controls */
         .panel-heading {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 14px;
-            padding-bottom: 10px;
+            margin-bottom: 12px;
+            padding-bottom: 8px;
             border-bottom: 1px solid var(--card-border);
         }
-        .panel-heading h3 { font-size: 1rem; color: var(--text-main); }
-        .panel-heading span { font-size: 0.78rem; color: var(--text-muted); }
+        .panel-heading h3 { font-size: 0.98rem; color: var(--text-main); }
+        .panel-heading span { font-size: 0.76rem; color: var(--text-muted); }
 
         .mode-btn {
             width: 100%;
@@ -149,14 +202,13 @@
             background: rgba(9, 13, 22, 0.85);
             color: var(--text-main);
             border: 1px solid var(--card-border);
-            padding: 13px 15px;
+            padding: 11px 14px;
             border-radius: 12px;
-            margin-bottom: 10px;
+            margin-bottom: 9px;
             cursor: pointer;
             transition: all 0.2s ease;
             position: relative;
         }
-        .mode-btn:last-child { margin-bottom: 0; }
         .mode-btn:hover {
             border-color: rgba(56, 189, 248, 0.6);
             transform: translateY(-1px);
@@ -170,9 +222,9 @@
         .mode-btn.active::after {
             content: "ACTIVE";
             position: absolute;
-            top: 12px;
-            right: 14px;
-            font-size: 0.68rem;
+            top: 11px;
+            right: 12px;
+            font-size: 0.65rem;
             font-weight: 800;
             background: var(--accent-blue);
             color: #05070b;
@@ -180,8 +232,8 @@
             border-radius: 999px;
         }
 
-        .mode-title { font-weight: 700; font-size: 0.95rem; margin-bottom: 6px; color: #7dd3fc; }
-        .mode-desc { font-size: 0.8rem; color: var(--text-muted); line-height: 1.55; }
+        .mode-title { font-weight: 700; font-size: 0.92rem; margin-bottom: 5px; color: #7dd3fc; }
+        .mode-desc { font-size: 0.78rem; color: var(--text-muted); line-height: 1.5; }
         .tag {
             display: inline-block;
             background: rgba(56, 189, 248, 0.12);
@@ -190,11 +242,45 @@
             padding: 1px 6px;
             border-radius: 5px;
             font-weight: 600;
-            font-size: 0.75rem;
+            font-size: 0.73rem;
         }
 
-        @media (max-width: 980px) {
+        /* Quick Utility Controls Bar */
+        .controls-box {
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px solid var(--card-border);
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .slider-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            font-size: 0.82rem;
+            color: var(--text-muted);
+        }
+        .slider-row input[type="range"] { flex: 1; accent-color: var(--accent-blue); cursor: pointer; }
+        .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .util-btn {
+            background: rgba(15, 23, 42, 0.9);
+            border: 1px solid var(--card-border);
+            color: var(--text-main);
+            padding: 8px 12px;
+            border-radius: 9px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .util-btn:hover { border-color: var(--accent-blue); background: rgba(30, 41, 59, 0.95); }
+        .util-btn.voice-on { border-color: var(--accent-green); color: #4ade80; }
+
+        @media (max-width: 1024px) {
             .grid { grid-template-columns: 1fr; }
+            .gesture-cards { grid-template-columns: repeat(3, 1fr); }
         }
     </style>
 </head>
@@ -211,11 +297,12 @@
     </div>
 
     <div class="grid">
-        <!-- Left Column: Live AI Vision Stream -->
+        <!-- Left Column: Live AI Vision Stream + Visual Gesture Guide -->
         <div class="card">
             <div class="video-wrapper">
                 <img src="/video_feed" alt="Live Hand Tracking Stream">
             </div>
+
             <div class="status-row">
                 <div class="status-pill" id="l-pill">
                     <span class="status-label">LEFT HAND (TRIGGERS)</span>
@@ -226,10 +313,105 @@
                     <span class="status-value" id="r-hand">None</span>
                 </div>
             </div>
+
             <div class="action-banner" id="last-action">LAST ACTION: Ready</div>
+
+            <!-- Visual Hand Gesture Illustrations (Glow live when detected) -->
+            <div class="gesture-guide">
+                <div class="guide-title">
+                    <span>Visual Gesture Guide (Lights up on detection)</span>
+                    <span>6 Supported Poses</span>
+                </div>
+                <div class="gesture-cards">
+                    <!-- 1. Pointing -->
+                    <div class="g-card" id="g-Pointing">
+                        <svg viewBox="0 0 48 56">
+                            <path d="M16 32 V10 a3 3 0 0 1 6 0 V28" />
+                            <rect x="22" y="24" width="5" height="9" rx="2.5" />
+                            <rect x="27" y="25" width="5" height="9" rx="2.5" />
+                            <rect x="32" y="27" width="4.5" height="8" rx="2.2" />
+                            <path d="M16 28 H36.5 V39 a10 10 0 0 1 -20.5 0 Z" />
+                            <path d="M16 33 L10 29 a2.5 2.5 0 0 1 3 -4 L16 28" />
+                        </svg>
+                        <div class="g-name">Pointing</div>
+                        <div class="g-sub">Cursor / Draw</div>
+                    </div>
+
+                    <!-- 2. Fist -->
+                    <div class="g-card" id="g-Fist">
+                        <svg viewBox="0 0 48 56">
+                            <rect x="13" y="22" width="5.5" height="11" rx="2.7" />
+                            <rect x="18.5" y="20" width="5.5" height="12" rx="2.7" />
+                            <rect x="24" y="21" width="5.5" height="11" rx="2.7" />
+                            <rect x="29.5" y="23" width="5" height="10" rx="2.5" />
+                            <path d="M13 30 H34.5 V40 a10.5 10.5 0 0 1 -21.5 0 Z" />
+                            <path d="M12 31 H27 a2.5 2.5 0 0 1 0 5 H14" />
+                        </svg>
+                        <div class="g-name">Fist</div>
+                        <div class="g-sub">Click / Clear</div>
+                    </div>
+
+                    <!-- 3. Open Palm -->
+                    <div class="g-card" id="g-Open Palm">
+                        <svg viewBox="0 0 48 56">
+                            <path d="M15 28 V12 a2.5 2.5 0 0 1 5 0 V26" />
+                            <path d="M20 26 V8 a2.5 2.5 0 0 1 5 0 V26" />
+                            <path d="M25 26 V10 a2.5 2.5 0 0 1 5 0 V27" />
+                            <path d="M30 28 V15 a2.3 2.3 0 0 1 4.6 0 V30" />
+                            <path d="M15 27 H34.6 V39 a9.8 9.8 0 0 1 -19.6 0 Z" />
+                            <path d="M15 35 L8 26 a2.5 2.5 0 0 1 4 -3 L15 28" />
+                        </svg>
+                        <div class="g-name">Open Palm</div>
+                        <div class="g-sub">Scroll / Next</div>
+                    </div>
+
+                    <!-- 4. Pinch -->
+                    <div class="g-card" id="g-Pinch">
+                        <svg viewBox="0 0 48 56">
+                            <path d="M17 28 C12 20, 14 13, 21 15" />
+                            <path d="M14 33 C9 26, 11 17, 21 17" />
+                            <circle cx="21" cy="16" r="2.5" />
+                            <rect x="22" y="22" width="5" height="10" rx="2.5" />
+                            <rect x="27" y="24" width="5" height="9" rx="2.5" />
+                            <rect x="32" y="26" width="4.5" height="8" rx="2.2" />
+                            <path d="M15 29 H36.5 V40 a10.5 10.5 0 0 1 -21.5 0 Z" />
+                        </svg>
+                        <div class="g-name">Pinch</div>
+                        <div class="g-sub">R-Click / Vol</div>
+                    </div>
+
+                    <!-- 5. Thumbs Up -->
+                    <div class="g-card" id="g-Thumbs Up">
+                        <svg viewBox="0 0 48 56">
+                            <path d="M18 25 V11 a3 3 0 0 1 6 0 V23" />
+                            <rect x="24" y="22" width="11" height="5" rx="2.5" />
+                            <rect x="24" y="27" width="11" height="5" rx="2.5" />
+                            <rect x="24" y="32" width="10" height="5" rx="2.5" />
+                            <rect x="24" y="37" width="9" height="4.5" rx="2.2" />
+                            <path d="M15 24 H25 V42 H18 a4 4 0 0 1 -3 -4 Z" />
+                        </svg>
+                        <div class="g-name">Thumbs Up</div>
+                        <div class="g-sub">2xClick / Shot</div>
+                    </div>
+
+                    <!-- 6. Peace Sign -->
+                    <div class="g-card" id="g-Peace">
+                        <svg viewBox="0 0 48 56">
+                            <path d="M17 28 L12 10 a2.6 2.6 0 0 1 5 -1.3 L22 26" />
+                            <path d="M23 26 L28 9 a2.6 2.6 0 0 1 5 1.4 L28 28" />
+                            <rect x="28" y="25" width="5" height="9" rx="2.5" />
+                            <rect x="33" y="27" width="4.5" height="8" rx="2.2" />
+                            <path d="M16 28 H37.5 V39 a10.5 10.5 0 0 1 -21.5 0 Z" />
+                            <path d="M16 34 L10 29 a2.5 2.5 0 0 1 3 -4 L16 28" />
+                        </svg>
+                        <div class="g-name">Peace (1.2s)</div>
+                        <div class="g-sub">Switch Mode</div>
+                    </div>
+                </div>
+            </div>
         </div>
 
-        <!-- Right Column: Interactive Mode Switcher & Guide -->
+        <!-- Right Column: Interactive Mode Switcher & Quick Controls -->
         <div class="card">
             <div class="panel-heading">
                 <h3>Control Modes</h3>
@@ -282,13 +464,62 @@
                     <span class="tag">L-Pinch</span> Save PNG
                 </div>
             </button>
+
+            <!-- Live Trackpad Speed & Quick Actions -->
+            <div class="controls-box">
+                <div class="slider-row">
+                    <span>Trackpad Speed:</span>
+                    <input type="range" id="sens-slider" min="1.0" max="4.0" step="0.2" value="2.2" oninput="updateSensitivity(this.value)">
+                    <strong id="sens-val" style="color: #38bdf8; min-width: 34px;">2.2x</strong>
+                </div>
+                <div class="btn-row">
+                    <button class="util-btn" onclick="clearCanvas()">🧹 Clear Screen Overlay</button>
+                    <button class="util-btn" id="voice-btn" onclick="toggleVoice()">🔇 Voice Feedback: OFF</button>
+                </div>
+            </div>
         </div>
     </div>
 
     <script>
+        let voiceEnabled = false;
+        let lastSpokenMode = -1;
+
+        const modeSpeechNames = [
+            "Standby Mode",
+            "OS Trackpad and Accessibility Mode",
+            "Presentation Controller Mode",
+            "Sterile Media Studio Mode",
+            "Fullscreen Screen Air Canvas Mode"
+        ];
+
+        function toggleVoice() {
+            voiceEnabled = !voiceEnabled;
+            const btn = document.getElementById('voice-btn');
+            btn.innerText = voiceEnabled ? "🔊 Voice Feedback: ON" : "🔇 Voice Feedback: OFF";
+            btn.classList.toggle('voice-on', voiceEnabled);
+            if (voiceEnabled && 'speechSynthesis' in window) {
+                window.speechSynthesis.speak(new SpeechSynthesisUtterance("Voice feedback enabled"));
+            }
+        }
+
         function setMode(idx) {
             fetch('/set_mode/' + idx, { method: 'POST' });
         }
+
+        function updateSensitivity(val) {
+            document.getElementById('sens-val').innerText = parseFloat(val).toFixed(1) + 'x';
+            fetch('/set_sensitivity', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ value: parseFloat(val) })
+            });
+        }
+
+        function clearCanvas() {
+            fetch('/clear_canvas', { method: 'POST' });
+        }
+
+        const allGestures = ["Pointing", "Fist", "Open Palm", "Pinch", "Thumbs Up", "Peace"];
 
         setInterval(() => {
             fetch('/status')
@@ -301,12 +532,28 @@
 
                     document.getElementById('l-pill').classList.toggle('detected', data.left_gesture !== 'None');
                     document.getElementById('r-pill').classList.toggle('detected', data.right_gesture !== 'None');
+
+                    // Light up the matching hand illustration cards in real time
+                    allGestures.forEach(g => {
+                        const card = document.getElementById('g-' + g);
+                        if (card) {
+                            const isActive = (data.left_gesture === g || data.right_gesture === g);
+                            card.classList.toggle('active-gesture', isActive);
+                        }
+                    });
                     
                     for (let i = 0; i < 5; i++) {
                         const btn = document.getElementById('mode-' + i);
                         if (i === data.mode_idx) btn.classList.add('active');
                         else btn.classList.remove('active');
                     }
+
+                    // Speak mode change if Voice Feedback is toggled ON
+                    if (lastSpokenMode !== -1 && lastSpokenMode !== data.mode_idx && voiceEnabled && 'speechSynthesis' in window) {
+                        window.speechSynthesis.cancel();
+                        window.speechSynthesis.speak(new SpeechSynthesisUtterance(modeSpeechNames[data.mode_idx]));
+                    }
+                    lastSpokenMode = data.mode_idx;
                 });
         }, 250);
     </script>
