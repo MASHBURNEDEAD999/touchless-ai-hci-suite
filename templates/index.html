@@ -2,33 +2,209 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Touchless AI Hand-Tracking HCI Suite</title>
     <style>
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', sans-serif; }
-        body { background: #0d1117; color: #e6edf3; padding: 20px; }
-        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 1px solid #30363d; padding-bottom: 15px; }
-        .header h1 { font-size: 1.5rem; color: #58a6ff; }
-        .badge { background: #161b22; border: 1px solid #30363d; padding: 8px 14px; border-radius: 8px; font-weight: 600; }
-        .fps { color: #3fb950; }
-        .grid { display: grid; grid-template-columns: 1.4fr 1fr; gap: 20px; }
-        .card { background: #161b22; border: 1px solid #30363d; border-radius: 12px; padding: 16px; }
-        .video-box img { width: 100%; border-radius: 8px; border: 1px solid #30363d; display: block; }
-        .status-row { display: flex; gap: 12px; margin-top: 12px; }
-        .status-pill { flex: 1; background: #0d1117; padding: 10px; border-radius: 8px; border: 1px solid #30363d; text-align: center; }
-        .status-pill span { display: block; font-size: 0.75rem; color: #8b949e; }
-        .status-pill strong { font-size: 1.05rem; color: #79c0ff; }
-        .mode-btn { width: 100%; text-align: left; background: #0d1117; color: #e6edf3; border: 1px solid #30363d; padding: 12px; border-radius: 8px; margin-bottom: 10px; cursor: pointer; transition: 0.2s; }
-        .mode-btn:hover { border-color: #58a6ff; }
-        .mode-btn.active { background: #1f6feb22; border-color: #58a6ff; box-shadow: 0 0 10px #58a6ff33; }
-        .mode-title { font-weight: bold; font-size: 0.95rem; margin-bottom: 4px; color: #58a6ff; }
-        .mode-desc { font-size: 0.8rem; color: #8b949e; line-height: 1.4; }
-        .action-banner { margin-top: 12px; background: #23863622; border: 1px solid #238636; color: #3fb950; padding: 10px; border-radius: 8px; font-weight: 600; text-align: center; }
+        :root {
+            --bg-dark: #070a10;
+            --card-bg: rgba(18, 24, 36, 0.78);
+            --card-border: rgba(99, 132, 189, 0.22);
+            --accent-blue: #38bdf8;
+            --accent-purple: #a855f7;
+            --accent-green: #22c55e;
+            --text-main: #f1f5f9;
+            --text-muted: #94a3b8;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+
+        body {
+            background: radial-gradient(circle at 15% 15%, #111c33 0%, var(--bg-dark) 55%, #05070b 100%);
+            color: var(--text-main);
+            min-height: 100vh;
+            padding: 20px 28px;
+        }
+
+        /* Top Navigation / Header */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--card-bg);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--card-border);
+            padding: 14px 22px;
+            border-radius: 14px;
+            margin-bottom: 20px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+        }
+
+        .brand { display: flex; align-items: center; gap: 12px; }
+        .brand h1 {
+            font-size: 1.35rem;
+            font-weight: 700;
+            background: linear-gradient(90deg, #38bdf8, #a855f7);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .live-dot {
+            width: 10px; height: 10px;
+            background: var(--accent-green);
+            border-radius: 50%;
+            box-shadow: 0 0 10px var(--accent-green);
+            animation: pulse 1.6s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.35); opacity: 0.6; }
+        }
+
+        .header-pills { display: flex; align-items: center; gap: 10px; }
+        .badge {
+            background: rgba(10, 15, 25, 0.85);
+            border: 1px solid var(--card-border);
+            padding: 7px 14px;
+            border-radius: 999px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-main);
+        }
+        .fps { color: var(--accent-green); border-color: rgba(34, 197, 94, 0.35); }
+
+        /* Main Two-Column Layout */
+        .grid {
+            display: grid;
+            grid-template-columns: 1.38fr 1fr;
+            gap: 20px;
+            align-items: start;
+        }
+
+        .card {
+            background: var(--card-bg);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--card-border);
+            border-radius: 16px;
+            padding: 18px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+        }
+
+        /* Left Column: Camera Stream & Live Telemetry */
+        .video-wrapper {
+            position: relative;
+            border-radius: 12px;
+            overflow: hidden;
+            border: 1px solid rgba(56, 189, 248, 0.3);
+            box-shadow: 0 0 25px rgba(56, 189, 248, 0.12);
+        }
+        .video-wrapper img { width: 100%; display: block; }
+
+        .status-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 14px; }
+        .status-pill {
+            background: rgba(9, 13, 22, 0.9);
+            padding: 12px 14px;
+            border-radius: 12px;
+            border: 1px solid var(--card-border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: 0.2s ease;
+        }
+        .status-pill.detected {
+            border-color: var(--accent-blue);
+            box-shadow: 0 0 14px rgba(56, 189, 248, 0.18);
+        }
+        .status-label { font-size: 0.72rem; letter-spacing: 0.6px; color: var(--text-muted); font-weight: 600; }
+        .status-value { font-size: 1.05rem; font-weight: 700; color: var(--accent-blue); }
+
+        .action-banner {
+            margin-top: 14px;
+            background: linear-gradient(90deg, rgba(34, 197, 94, 0.14), rgba(56, 189, 248, 0.14));
+            border: 1px solid rgba(34, 197, 94, 0.4);
+            color: #4ade80;
+            padding: 11px 16px;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 0.92rem;
+            text-align: center;
+            letter-spacing: 0.3px;
+        }
+
+        /* Right Column: Interactive Mode Switcher */
+        .panel-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 14px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--card-border);
+        }
+        .panel-heading h3 { font-size: 1rem; color: var(--text-main); }
+        .panel-heading span { font-size: 0.78rem; color: var(--text-muted); }
+
+        .mode-btn {
+            width: 100%;
+            text-align: left;
+            background: rgba(9, 13, 22, 0.85);
+            color: var(--text-main);
+            border: 1px solid var(--card-border);
+            padding: 13px 15px;
+            border-radius: 12px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            position: relative;
+        }
+        .mode-btn:last-child { margin-bottom: 0; }
+        .mode-btn:hover {
+            border-color: rgba(56, 189, 248, 0.6);
+            transform: translateY(-1px);
+            background: rgba(16, 24, 40, 0.95);
+        }
+        .mode-btn.active {
+            background: linear-gradient(135deg, rgba(56, 189, 248, 0.16), rgba(168, 85, 247, 0.14));
+            border-color: var(--accent-blue);
+            box-shadow: 0 0 18px rgba(56, 189, 248, 0.22);
+        }
+        .mode-btn.active::after {
+            content: "ACTIVE";
+            position: absolute;
+            top: 12px;
+            right: 14px;
+            font-size: 0.68rem;
+            font-weight: 800;
+            background: var(--accent-blue);
+            color: #05070b;
+            padding: 2px 8px;
+            border-radius: 999px;
+        }
+
+        .mode-title { font-weight: 700; font-size: 0.95rem; margin-bottom: 6px; color: #7dd3fc; }
+        .mode-desc { font-size: 0.8rem; color: var(--text-muted); line-height: 1.55; }
+        .tag {
+            display: inline-block;
+            background: rgba(56, 189, 248, 0.12);
+            border: 1px solid rgba(56, 189, 248, 0.28);
+            color: #bae6fd;
+            padding: 1px 6px;
+            border-radius: 5px;
+            font-weight: 600;
+            font-size: 0.75rem;
+        }
+
+        @media (max-width: 980px) {
+            .grid { grid-template-columns: 1fr; }
+        }
     </style>
 </head>
 <body>
     <div class="header">
-        <h1>🖐️ Multi-Mode Touchless AI HCI Suite</h1>
-        <div>
+        <div class="brand">
+            <div class="live-dot"></div>
+            <h1>🖐️ Multi-Mode Touchless AI HCI Suite</h1>
+        </div>
+        <div class="header-pills">
             <span class="badge">Hold ✌️ Peace (1.2s) to Switch Mode</span>
             <span class="badge fps" id="fps-badge">FPS: 0</span>
         </div>
@@ -36,18 +212,29 @@
 
     <div class="grid">
         <!-- Left Column: Live AI Vision Stream -->
-        <div class="card video-box">
-            <img src="/video_feed" alt="Live Hand Tracking Stream">
+        <div class="card">
+            <div class="video-wrapper">
+                <img src="/video_feed" alt="Live Hand Tracking Stream">
+            </div>
             <div class="status-row">
-                <div class="status-pill"><span>LEFT HAND (TRIGGERS)</span><strong id="l-hand">None</strong></div>
-                <div class="status-pill"><span>RIGHT HAND (CURSOR/DRAW)</span><strong id="r-hand">None</strong></div>
+                <div class="status-pill" id="l-pill">
+                    <span class="status-label">LEFT HAND (TRIGGERS)</span>
+                    <span class="status-value" id="l-hand">None</span>
+                </div>
+                <div class="status-pill" id="r-pill">
+                    <span class="status-label">RIGHT HAND (CURSOR/DRAW)</span>
+                    <span class="status-value" id="r-hand">None</span>
+                </div>
             </div>
             <div class="action-banner" id="last-action">LAST ACTION: Ready</div>
         </div>
 
         <!-- Right Column: Interactive Mode Switcher & Guide -->
         <div class="card">
-            <h3 style="margin-bottom: 12px; color: #c9d1d9;">Active Control Mode (Click or Hold ✌️)</h3>
+            <div class="panel-heading">
+                <h3>Control Modes</h3>
+                <span>Click card or hold ✌️ Peace</span>
+            </div>
             
             <button class="mode-btn" id="mode-0" onclick="setMode(0)">
                 <div class="mode-title">0: Standby (Safety Lock)</div>
@@ -56,22 +243,44 @@
 
             <button class="mode-btn" id="mode-1" onclick="setMode(1)">
                 <div class="mode-title">1: OS Trackpad & Accessibility</div>
-                <div class="mode-desc"><b>R-Point:</b> Move Cursor | <b>L-Fist:</b> Left Click | <b>L-Pinch:</b> Right Click | <b>L-Thumb:</b> Double Click | <b>L-Palm:</b> Scroll</div>
+                <div class="mode-desc">
+                    <span class="tag">R-Point</span> Move Cursor &nbsp;
+                    <span class="tag">L-Fist</span> Left Click &nbsp;
+                    <span class="tag">L-Pinch</span> Right Click &nbsp;
+                    <span class="tag">L-Thumb</span> Double Click &nbsp;
+                    <span class="tag">L-Palm</span> Scroll
+                </div>
             </button>
 
             <button class="mode-btn" id="mode-2" onclick="setMode(2)">
                 <div class="mode-title">2: Presentation Controller</div>
-                <div class="mode-desc"><b>R-Palm:</b> Next Slide | <b>R-Fist:</b> Prev Slide | <b>R-Point:</b> Laser | <b>L-Pinch/Fist:</b> Zoom | <b>L-Thumb:</b> Blackout</div>
+                <div class="mode-desc">
+                    <span class="tag">R-Palm</span> Next Slide &nbsp;
+                    <span class="tag">R-Fist</span> Prev Slide &nbsp;
+                    <span class="tag">R-Point</span> Laser &nbsp;
+                    <span class="tag">L-Pinch/Fist</span> Zoom &nbsp;
+                    <span class="tag">L-Thumb</span> Blackout
+                </div>
             </button>
 
             <button class="mode-btn" id="mode-3" onclick="setMode(3)">
                 <div class="mode-title">3: Sterile Media Studio</div>
-                <div class="mode-desc"><b>R-Pinch (Up/Down):</b> Volume | <b>L-Palm:</b> Play/Pause | <b>L-Fist:</b> Mute | <b>L-Thumb:</b> Screenshot</div>
+                <div class="mode-desc">
+                    <span class="tag">R-Pinch (Up/Down)</span> Volume &nbsp;
+                    <span class="tag">L-Palm</span> Play/Pause &nbsp;
+                    <span class="tag">L-Fist</span> Mute &nbsp;
+                    <span class="tag">L-Thumb</span> Screenshot
+                </div>
             </button>
 
             <button class="mode-btn" id="mode-4" onclick="setMode(4)">
                 <div class="mode-title">4: Fullscreen Desktop Air-Canvas</div>
-                <div class="mode-desc"><b>R-Point:</b> Draw Over Slides | <b>L-Palm:</b> Change Color | <b>L-Fist:</b> Clear Screen | <b>L-Pinch:</b> Save PNG</div>
+                <div class="mode-desc">
+                    <span class="tag">R-Point</span> Draw Over Slides &nbsp;
+                    <span class="tag">L-Palm</span> Change Color &nbsp;
+                    <span class="tag">L-Fist</span> Clear Screen &nbsp;
+                    <span class="tag">L-Pinch</span> Save PNG
+                </div>
             </button>
         </div>
     </div>
@@ -89,6 +298,9 @@
                     document.getElementById('l-hand').innerText = data.left_gesture;
                     document.getElementById('r-hand').innerText = data.right_gesture;
                     document.getElementById('last-action').innerText = 'LAST ACTION: ' + data.last_action;
+
+                    document.getElementById('l-pill').classList.toggle('detected', data.left_gesture !== 'None');
+                    document.getElementById('r-pill').classList.toggle('detected', data.right_gesture !== 'None');
                     
                     for (let i = 0; i < 5; i++) {
                         const btn = document.getElementById('mode-' + i);
