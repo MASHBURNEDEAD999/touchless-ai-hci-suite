@@ -7,12 +7,13 @@
     <style>
         :root {
             --bg-dark: #070a10;
-            --card-bg: rgba(18, 24, 36, 0.82);
-            --card-border: rgba(99, 132, 189, 0.24);
+            --card-bg: rgba(18, 24, 36, 0.84);
+            --card-border: rgba(250, 204, 21, 0.22);
             --accent-blue: #38bdf8;
-            --accent-purple: #a855f7;
+            --accent-gold: #facc15;
             --accent-green: #22c55e;
-            --text-main: #f1f5f9;
+            --accent-red: #ef4444;
+            --text-main: #ffffff;
             --text-muted: #94a3b8;
         }
 
@@ -36,24 +37,28 @@
             padding: 12px 22px;
             border-radius: 14px;
             margin-bottom: 18px;
-            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.45);
         }
 
         .brand { display: flex; align-items: center; gap: 12px; }
         .brand h1 {
             font-size: 1.32rem;
             font-weight: 700;
-            background: linear-gradient(90deg, #38bdf8, #a855f7);
+            background: linear-gradient(90deg, #ffffff 10%, var(--accent-gold) 55%, var(--accent-green) 100%);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
         }
 
         .live-dot {
             width: 10px; height: 10px;
-            background: var(--accent-green);
+            background: var(--accent-gold);
             border-radius: 50%;
-            box-shadow: 0 0 10px var(--accent-green);
+            box-shadow: 0 0 10px var(--accent-gold);
             animation: pulse 1.6s infinite;
+        }
+        .live-dot.active {
+            background: var(--accent-green);
+            box-shadow: 0 0 12px var(--accent-green);
         }
 
         @keyframes pulse {
@@ -63,15 +68,51 @@
 
         .header-pills { display: flex; align-items: center; gap: 10px; }
         .badge {
-            background: rgba(10, 15, 25, 0.85);
-            border: 1px solid var(--card-border);
-            padding: 7px 14px;
+            background: rgba(10, 15, 25, 0.9);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+            padding: 7px 13px;
+            border-radius: 999px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: #ffffff;
+        }
+        .fps { color: var(--accent-green); border-color: rgba(34, 197, 94, 0.45); }
+
+        .track-btn {
+            background: linear-gradient(135deg, var(--accent-green), #16a34a);
+            color: #ffffff;
+            border: 1px solid #86efac;
+            padding: 8px 16px;
+            border-radius: 999px;
+            font-size: 0.84rem;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 0 15px rgba(34, 197, 94, 0.35);
+            transition: 0.2s ease;
+        }
+        .track-btn:hover { transform: scale(1.03); }
+        .track-btn.running {
+            background: linear-gradient(135deg, var(--accent-gold), #eab308);
+            color: #090d16;
+            border-color: #fef08a;
+            box-shadow: 0 0 15px rgba(250, 204, 21, 0.35);
+        }
+
+        .quit-btn {
+            background: rgba(239, 68, 68, 0.16);
+            color: #fca5a5;
+            border: 1px solid rgba(239, 68, 68, 0.5);
+            padding: 8px 14px;
             border-radius: 999px;
             font-size: 0.82rem;
-            font-weight: 600;
-            color: var(--text-main);
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.2s ease;
         }
-        .fps { color: var(--accent-green); border-color: rgba(34, 197, 94, 0.35); }
+        .quit-btn:hover {
+            background: var(--accent-red);
+            color: #ffffff;
+        }
 
         /* Main Grid */
         .grid {
@@ -95,34 +136,34 @@
             position: relative;
             border-radius: 12px;
             overflow: hidden;
-            border: 1px solid rgba(56, 189, 248, 0.3);
-            box-shadow: 0 0 25px rgba(56, 189, 248, 0.12);
+            border: 1px solid rgba(250, 204, 21, 0.35);
+            box-shadow: 0 0 25px rgba(250, 204, 21, 0.1);
         }
         .video-wrapper img { width: 100%; display: block; }
 
         .status-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
         .status-pill {
-            background: rgba(9, 13, 22, 0.9);
+            background: rgba(9, 13, 22, 0.92);
             padding: 10px 14px;
             border-radius: 12px;
-            border: 1px solid var(--card-border);
+            border: 1px solid rgba(255, 255, 255, 0.14);
             display: flex;
             justify-content: space-between;
             align-items: center;
             transition: 0.2s ease;
         }
         .status-pill.detected {
-            border-color: var(--accent-blue);
-            box-shadow: 0 0 14px rgba(56, 189, 248, 0.2);
+            border-color: var(--accent-green);
+            box-shadow: 0 0 14px rgba(34, 197, 94, 0.22);
         }
         .status-label { font-size: 0.72rem; letter-spacing: 0.6px; color: var(--text-muted); font-weight: 600; }
-        .status-value { font-size: 1.02rem; font-weight: 700; color: var(--accent-blue); }
+        .status-value { font-size: 1.02rem; font-weight: 700; color: var(--accent-gold); }
 
         .action-banner {
             margin-top: 12px;
-            background: linear-gradient(90deg, rgba(34, 197, 94, 0.14), rgba(56, 189, 248, 0.14));
-            border: 1px solid rgba(34, 197, 94, 0.4);
-            color: #4ade80;
+            background: linear-gradient(90deg, rgba(34, 197, 94, 0.16), rgba(250, 204, 21, 0.14));
+            border: 1px solid rgba(34, 197, 94, 0.45);
+            color: #ffffff;
             padding: 10px 16px;
             border-radius: 10px;
             font-weight: 600;
@@ -134,16 +175,17 @@
         .gesture-guide {
             margin-top: 14px;
             padding-top: 12px;
-            border-top: 1px solid var(--card-border);
+            border-top: 1px solid rgba(255, 255, 255, 0.12);
         }
         .guide-title {
             font-size: 0.78rem;
             text-transform: uppercase;
             letter-spacing: 0.8px;
-            color: var(--text-muted);
+            color: var(--accent-gold);
             margin-bottom: 10px;
             display: flex;
             justify-content: space-between;
+            font-weight: 600;
         }
         .gesture-cards {
             display: grid;
@@ -151,8 +193,8 @@
             gap: 8px;
         }
         .g-card {
-            background: rgba(9, 13, 22, 0.85);
-            border: 1px solid var(--card-border);
+            background: rgba(9, 13, 22, 0.88);
+            border: 1px solid rgba(255, 255, 255, 0.14);
             border-radius: 10px;
             padding: 8px 4px;
             text-align: center;
@@ -161,27 +203,26 @@
         .g-card svg {
             width: 38px;
             height: 44px;
-            stroke: #7dd3fc;
-            fill: rgba(56, 189, 248, 0.12);
+            stroke: #ffffff;
+            fill: rgba(250, 204, 21, 0.12);
             stroke-width: 2.2;
             stroke-linecap: round;
             stroke-linejoin: round;
             margin-bottom: 4px;
             transition: 0.2s ease;
         }
-        .g-name { font-size: 0.72rem; font-weight: 700; color: var(--text-main); }
+        .g-name { font-size: 0.72rem; font-weight: 700; color: #ffffff; }
         .g-sub { font-size: 0.62rem; color: var(--text-muted); margin-top: 2px; }
 
-        /* Live highlight when gesture is performed */
         .g-card.active-gesture {
-            border-color: var(--accent-purple);
-            background: linear-gradient(180deg, rgba(168, 85, 247, 0.25), rgba(56, 189, 248, 0.18));
-            box-shadow: 0 0 16px rgba(168, 85, 247, 0.35);
+            border-color: var(--accent-green);
+            background: linear-gradient(180deg, rgba(34, 197, 94, 0.26), rgba(250, 204, 21, 0.16));
+            box-shadow: 0 0 16px rgba(34, 197, 94, 0.35);
             transform: translateY(-2px);
         }
         .g-card.active-gesture svg {
-            stroke: #e879f9;
-            fill: rgba(232, 121, 249, 0.25);
+            stroke: var(--accent-gold);
+            fill: rgba(34, 197, 94, 0.3);
         }
 
         /* Right Column: Modes & Quick Controls */
@@ -191,17 +232,17 @@
             align-items: center;
             margin-bottom: 12px;
             padding-bottom: 8px;
-            border-bottom: 1px solid var(--card-border);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.12);
         }
-        .panel-heading h3 { font-size: 0.98rem; color: var(--text-main); }
-        .panel-heading span { font-size: 0.76rem; color: var(--text-muted); }
+        .panel-heading h3 { font-size: 0.98rem; color: #ffffff; }
+        .panel-heading span { font-size: 0.76rem; color: var(--accent-gold); }
 
         .mode-btn {
             width: 100%;
             text-align: left;
-            background: rgba(9, 13, 22, 0.85);
+            background: rgba(9, 13, 22, 0.88);
             color: var(--text-main);
-            border: 1px solid var(--card-border);
+            border: 1px solid rgba(255, 255, 255, 0.14);
             padding: 11px 14px;
             border-radius: 12px;
             margin-bottom: 9px;
@@ -210,14 +251,14 @@
             position: relative;
         }
         .mode-btn:hover {
-            border-color: rgba(56, 189, 248, 0.6);
+            border-color: var(--accent-gold);
             transform: translateY(-1px);
             background: rgba(16, 24, 40, 0.95);
         }
         .mode-btn.active {
-            background: linear-gradient(135deg, rgba(56, 189, 248, 0.16), rgba(168, 85, 247, 0.14));
-            border-color: var(--accent-blue);
-            box-shadow: 0 0 18px rgba(56, 189, 248, 0.22);
+            background: linear-gradient(135deg, rgba(34, 197, 94, 0.18), rgba(250, 204, 21, 0.15));
+            border-color: var(--accent-green);
+            box-shadow: 0 0 18px rgba(34, 197, 94, 0.22);
         }
         .mode-btn.active::after {
             content: "ACTIVE";
@@ -226,19 +267,19 @@
             right: 12px;
             font-size: 0.65rem;
             font-weight: 800;
-            background: var(--accent-blue);
+            background: var(--accent-green);
             color: #05070b;
             padding: 2px 8px;
             border-radius: 999px;
         }
 
-        .mode-title { font-weight: 700; font-size: 0.92rem; margin-bottom: 5px; color: #7dd3fc; }
-        .mode-desc { font-size: 0.78rem; color: var(--text-muted); line-height: 1.5; }
+        .mode-title { font-weight: 700; font-size: 0.92rem; margin-bottom: 5px; color: var(--accent-gold); }
+        .mode-desc { font-size: 0.78rem; color: #cbd5e1; line-height: 1.5; }
         .tag {
             display: inline-block;
-            background: rgba(56, 189, 248, 0.12);
-            border: 1px solid rgba(56, 189, 248, 0.28);
-            color: #bae6fd;
+            background: rgba(250, 204, 21, 0.12);
+            border: 1px solid rgba(250, 204, 21, 0.35);
+            color: #ffffff;
             padding: 1px 6px;
             border-radius: 5px;
             font-weight: 600;
@@ -249,7 +290,7 @@
         .controls-box {
             margin-top: 12px;
             padding-top: 12px;
-            border-top: 1px solid var(--card-border);
+            border-top: 1px solid rgba(255, 255, 255, 0.12);
             display: flex;
             flex-direction: column;
             gap: 10px;
@@ -260,14 +301,14 @@
             justify-content: space-between;
             gap: 10px;
             font-size: 0.82rem;
-            color: var(--text-muted);
+            color: #ffffff;
         }
-        .slider-row input[type="range"] { flex: 1; accent-color: var(--accent-blue); cursor: pointer; }
+        .slider-row input[type="range"] { flex: 1; accent-color: var(--accent-gold); cursor: pointer; }
         .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
         .util-btn {
             background: rgba(15, 23, 42, 0.9);
-            border: 1px solid var(--card-border);
-            color: var(--text-main);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            color: #ffffff;
             padding: 8px 12px;
             border-radius: 9px;
             font-size: 0.8rem;
@@ -275,8 +316,8 @@
             cursor: pointer;
             transition: 0.2s;
         }
-        .util-btn:hover { border-color: var(--accent-blue); background: rgba(30, 41, 59, 0.95); }
-        .util-btn.voice-on { border-color: var(--accent-green); color: #4ade80; }
+        .util-btn:hover { border-color: var(--accent-gold); background: rgba(30, 41, 59, 0.95); }
+        .util-btn.voice-on { border-color: var(--accent-green); color: var(--accent-green); }
 
         @media (max-width: 1024px) {
             .grid { grid-template-columns: 1fr; }
@@ -287,12 +328,14 @@
 <body>
     <div class="header">
         <div class="brand">
-            <div class="live-dot"></div>
+            <div class="live-dot" id="live-dot"></div>
             <h1>🖐️ Multi-Mode Touchless AI HCI Suite</h1>
         </div>
         <div class="header-pills">
+            <button class="track-btn" id="track-btn" onclick="toggleTracking()">▶ Start Tracking</button>
             <span class="badge">Hold ✌️ Peace (1.2s) to Switch Mode</span>
             <span class="badge fps" id="fps-badge">FPS: 0</span>
+            <button class="quit-btn" onclick="quitApp()">⏻ Quit App</button>
         </div>
     </div>
 
@@ -306,24 +349,23 @@
             <div class="status-row">
                 <div class="status-pill" id="l-pill">
                     <span class="status-label">LEFT HAND (TRIGGERS)</span>
-                    <span class="status-value" id="l-hand">None</span>
+                    <span class="status-value" id="l-hand">Paused</span>
                 </div>
                 <div class="status-pill" id="r-pill">
                     <span class="status-label">RIGHT HAND (CURSOR/DRAW)</span>
-                    <span class="status-value" id="r-hand">None</span>
+                    <span class="status-value" id="r-hand">Paused</span>
                 </div>
             </div>
 
-            <div class="action-banner" id="last-action">LAST ACTION: Ready</div>
+            <div class="action-banner" id="last-action">Camera Ready — Click 'Start Tracking' when set</div>
 
-            <!-- Visual Hand Gesture Illustrations (Glow live when detected) -->
+            <!-- Visual Hand Gesture Illustrations -->
             <div class="gesture-guide">
                 <div class="guide-title">
                     <span>Visual Gesture Guide (Lights up on detection)</span>
                     <span>6 Supported Poses</span>
                 </div>
                 <div class="gesture-cards">
-                    <!-- 1. Pointing -->
                     <div class="g-card" id="g-Pointing">
                         <svg viewBox="0 0 48 56">
                             <path d="M16 32 V10 a3 3 0 0 1 6 0 V28" />
@@ -337,7 +379,6 @@
                         <div class="g-sub">Cursor / Draw</div>
                     </div>
 
-                    <!-- 2. Fist -->
                     <div class="g-card" id="g-Fist">
                         <svg viewBox="0 0 48 56">
                             <rect x="13" y="22" width="5.5" height="11" rx="2.7" />
@@ -351,7 +392,6 @@
                         <div class="g-sub">Click / Clear</div>
                     </div>
 
-                    <!-- 3. Open Palm -->
                     <div class="g-card" id="g-Open Palm">
                         <svg viewBox="0 0 48 56">
                             <path d="M15 28 V12 a2.5 2.5 0 0 1 5 0 V26" />
@@ -365,7 +405,6 @@
                         <div class="g-sub">Scroll / Next</div>
                     </div>
 
-                    <!-- 4. Pinch -->
                     <div class="g-card" id="g-Pinch">
                         <svg viewBox="0 0 48 56">
                             <path d="M17 28 C12 20, 14 13, 21 15" />
@@ -380,7 +419,6 @@
                         <div class="g-sub">R-Click / Vol</div>
                     </div>
 
-                    <!-- 5. Thumbs Up -->
                     <div class="g-card" id="g-Thumbs Up">
                         <svg viewBox="0 0 48 56">
                             <path d="M18 25 V11 a3 3 0 0 1 6 0 V23" />
@@ -394,7 +432,6 @@
                         <div class="g-sub">2xClick / Shot</div>
                     </div>
 
-                    <!-- 6. Peace Sign -->
                     <div class="g-card" id="g-Peace">
                         <svg viewBox="0 0 48 56">
                             <path d="M17 28 L12 10 a2.6 2.6 0 0 1 5 -1.3 L22 26" />
@@ -470,7 +507,7 @@
                 <div class="slider-row">
                     <span>Trackpad Speed:</span>
                     <input type="range" id="sens-slider" min="1.0" max="4.0" step="0.2" value="2.2" oninput="updateSensitivity(this.value)">
-                    <strong id="sens-val" style="color: #38bdf8; min-width: 34px;">2.2x</strong>
+                    <strong id="sens-val" style="color: var(--accent-gold); min-width: 34px;">2.2x</strong>
                 </div>
                 <div class="btn-row">
                     <button class="util-btn" onclick="clearCanvas()">🧹 Clear Screen Overlay</button>
@@ -491,6 +528,15 @@
             "Sterile Media Studio Mode",
             "Fullscreen Screen Air Canvas Mode"
         ];
+
+        function toggleTracking() {
+            fetch('/toggle_tracking', { method: 'POST' });
+        }
+
+        function quitApp() {
+            fetch('/shutdown', { method: 'POST' });
+            document.body.innerHTML = "<div style='display:flex;height:100vh;align-items:center;justify-content:center;flex-direction:column;gap:12px;'><h2 style='color:#facc15;'>Application Shut Down Safely</h2><p style='color:#94a3b8;'>Camera released. You can close this browser tab.</p></div>";
+        }
 
         function toggleVoice() {
             voiceEnabled = !voiceEnabled;
@@ -528,16 +574,29 @@
                     document.getElementById('fps-badge').innerText = 'FPS: ' + Math.round(data.fps);
                     document.getElementById('l-hand').innerText = data.left_gesture;
                     document.getElementById('r-hand').innerText = data.right_gesture;
-                    document.getElementById('last-action').innerText = 'LAST ACTION: ' + data.last_action;
+                    document.getElementById('last-action').innerText = data.last_action;
 
-                    document.getElementById('l-pill').classList.toggle('detected', data.left_gesture !== 'None');
-                    document.getElementById('r-pill').classList.toggle('detected', data.right_gesture !== 'None');
+                    const trackBtn = document.getElementById('track-btn');
+                    const liveDot = document.getElementById('live-dot');
+                    if (data.tracking_active) {
+                        trackBtn.innerText = "⏸ Pause Tracking";
+                        trackBtn.classList.add("running");
+                        liveDot.classList.add("active");
+                    } else {
+                        trackBtn.innerText = "▶ Start Tracking";
+                        trackBtn.classList.remove("running");
+                        liveDot.classList.remove("active");
+                    }
 
-                    // Light up the matching hand illustration cards in real time
+                    const lActive = data.tracking_active && data.left_gesture !== 'None';
+                    const rActive = data.tracking_active && data.right_gesture !== 'None';
+                    document.getElementById('l-pill').classList.toggle('detected', lActive);
+                    document.getElementById('r-pill').classList.toggle('detected', rActive);
+
                     allGestures.forEach(g => {
                         const card = document.getElementById('g-' + g);
                         if (card) {
-                            const isActive = (data.left_gesture === g || data.right_gesture === g);
+                            const isActive = data.tracking_active && (data.left_gesture === g || data.right_gesture === g);
                             card.classList.toggle('active-gesture', isActive);
                         }
                     });
@@ -548,13 +607,13 @@
                         else btn.classList.remove('active');
                     }
 
-                    // Speak mode change if Voice Feedback is toggled ON
                     if (lastSpokenMode !== -1 && lastSpokenMode !== data.mode_idx && voiceEnabled && 'speechSynthesis' in window) {
                         window.speechSynthesis.cancel();
                         window.speechSynthesis.speak(new SpeechSynthesisUtterance(modeSpeechNames[data.mode_idx]));
                     }
                     lastSpokenMode = data.mode_idx;
-                });
+                })
+                .catch(() => {});
         }, 250);
     </script>
 </body>
